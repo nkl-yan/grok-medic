@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grok-medic"
+version = "0.3.0"
+description = "CI test failure analyzer, git diff risk linter, and stdio MCP server for xAI Grok and Grok Build."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = [
+    "xai",
+    "grok",
+    "grok-build",
+    "mcp",
+    "sarif",
+    "ci",
+    "flaky-tests",
+    "static-analysis",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/nkl-yan/grok-medic"
+Repository = "https://github.com/nkl-yan/grok-medic.git"
+Issues = "https://github.com/nkl-yan/grok-medic/issues"
+
+[project.scripts]
+grok-medic = "grok_medic.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["grok_medic*"]
