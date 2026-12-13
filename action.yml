@@ -1,0 +1,85 @@
+name: "grok-medic"
+description: "Diagnose failing CI logs/JUnit XML with xAI Grok 4.7 and audit PR diffs (SARIF 2.1.0 + GitHub annotations)."
+author: "nkl-yan"
+
+branding:
+  icon: "terminal"
+  color: "gray-dark"
+
+inputs:
+  log-path:
+    description: "Path to failing CI log or JUnit XML file."
+    required: false
+    default: ""
+  audit-diff:
+    description: "Run git diff audit (`true` or `false`)."
+    required: false
+    default: "true"
+  base-ref:
+    description: "Base git ref for diff comparison (e.g. `origin/main`)."
+    required: false
+    default: ""
+  fail-on:
+    description: "Fail step when risk meets threshold (`none`, `moderate`, `high`, `critical`)."
+    required: false
+    default: "none"
+  sarif-output:
+    description: "Optional file path to write SARIF 2.1.0 output."
+    required: false
+    default: ""
+  xai-api-key:
+    description: "xAI API key (`XAI_API_KEY`). Uses local heuristics if unset."
+    required: false
+    default: ""
+  model:
+    description: "xAI model ID."
+    required: false
+    default: "grok-4.7"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Audit git diff
+      if: ${{ inputs.audit-diff == 'true' }}
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF: ${{ inputs.sarif-output }}
+      run: |
+        set -euo pipefail
+        BASE_ARGS=()
+        if [ -n "$INPUT_BASE_REF" ]; then
+          BASE_ARGS=(--base "$INPUT_BASE_REF")
+        fi
+
+        python3 -m grok_medic audit "${BASE_ARGS[@]}" --format github
+        python3 -m grok_medic audit "${BASE_ARGS[@]}" --format markdown >> "$GITHUB_STEP_SUMMARY"
+        echo "" >> "$GITHUB_STEP_SUMMARY"
+
+        if [ -n "$INPUT_SARIF" ]; then
+          python3 -m grok_medic audit "${BASE_ARGS[@]}" --format sarif > "$INPUT_SARIF"
+        fi
+
+        if [ "$INPUT_FAIL_ON" != "none" ]; then
+          python3 -m grok_medic audit "${BASE_ARGS[@]}" --fail-on "$INPUT_FAIL_ON" > /dev/null
+        fi
+
+    - name: Diagnose CI failure log
+      if: ${{ inputs.log-path != '' }}
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        XAI_API_KEY: ${{ inputs.xai-api-key }}
+        INPUT_LOG_PATH: ${{ inputs.log-path }}
+        INPUT_MODEL: ${{ inputs.model }}
+      run: |
+        set -euo pipefail
+        if [ -f "$INPUT_LOG_PATH" ]; then
+          python3 -m grok_medic diagnose "$INPUT_LOG_PATH" --model "$INPUT_MODEL" --with-diff >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          python3 -m grok_medic task "$INPUT_LOG_PATH" --model "$INPUT_MODEL" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "::warning title=grok-medic::Log file '$INPUT_LOG_PATH' not found."
+        fi
