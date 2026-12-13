@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="pytest" tests="18" failures="2" errors="0" time="3.412">
+  <testsuite name="stream_ingestor" tests="18" failures="2" time="3.412">
+    <testcase classname="tests.test_ingestor" name="test_reconnect_on_socket_reset" time="1.805">
+      <failure type="ConnectionResetError" message="ECONNRESET during retry attempt 3 of 3 after backoff">Traceback (most recent call last):
+  File "src/ingestor/client.py", line 91, in consume_events
+    frame = await self._transport.read_frame(timeout=0.5)
+  File "src/ingestor/transport.py", line 138, in read_frame
+    raise ConnectionResetError("connection reset by peer during retry attempt 3 of 3")
+ConnectionResetError: connection reset by peer during retry attempt 3 of 3</failure>
+    </testcase>
+    <testcase classname="tests.test_ingestor" name="test_heartbeat_timeout_recovery" time="1.510">
+      <failure type="ConnectionResetError" message="ECONNRESET during retry attempt 3 of 3 after backoff">Traceback (most recent call last):
+  File "src/ingestor/transport.py", line 138, in read_frame
+    raise ConnectionResetError("connection reset by peer during retry attempt 3 of 3")
+ConnectionResetError: connection reset by peer during retry attempt 3 of 3</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

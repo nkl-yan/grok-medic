@@ -1,0 +1,19 @@
+ RUN  v2.1.4 /workspace/sdk-client
+
+ ❯ tests/retry.test.ts (4)
+   ✓ RetryPolicy > retries transient 503 responses (12ms)
+   ✓ RetryPolicy > respects non-retryable 400 status (3ms)
+   × RetryPolicy > applies jittered exponential backoff within deadline (5014ms)
+   ✓ RetryPolicy > aborts immediately on AbortSignal (4ms)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/retry.test.ts > RetryPolicy > applies jittered exponential backoff within deadline
+AssertionError: Timed out after 5000ms waiting for retry attempt 4 of 4 to resolve
+    at Timeout._onTimeout (src/retry.ts:84:17)
+    at executeWithRetry (src/retry.ts:112:9)
+    at tests/retry.test.ts:59:5
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Duration  5.21s

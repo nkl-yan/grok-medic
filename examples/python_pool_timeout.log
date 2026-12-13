@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.8, pytest-8.3.2
+collected 24 items
+
+tests/test_dispatcher.py ...........F............                        [100%]
+
+=================================== FAILURES ===================================
+__________________ test_dispatch_batch_releases_connection _____________________
+
+    async def test_dispatch_batch_releases_connection():
+        pool = ConnectionPool(max_size=2, acquire_timeout=0.25)
+>       results = await dispatch_batch(pool, payloads=["a", "b", "c"])
+
+tests/test_dispatcher.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pool = <ConnectionPool size=2 in_use=2>, payloads = ['a', 'b', 'c']
+
+    async def dispatch_batch(pool: ConnectionPool, payloads: list[str]) -> list[dict]:
+        conn = await pool.acquire()
+        if len(payloads) > pool.max_size:
+>           nested = await pool.acquire()
+E           asyncio.TimeoutError: pool exhausted waiting for free connection after 0.25s
+
+src/dispatcher.py:67: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/test_dispatcher.py::test_dispatch_batch_releases_connection - asyncio.TimeoutError: pool exhausted waiting for free connection after 0.25s
+========================= 1 failed, 23 passed in 0.89s =========================

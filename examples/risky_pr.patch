@@ -1,0 +1,22 @@
+diff --git a/src/retry_client.py b/src/retry_client.py
+index 41a9c12..9f82b04 100644
+--- a/src/retry_client.py
++++ b/src/retry_client.py
+@@ -12,11 +12,24 @@ import time
+-def send_request(endpoint: str, payload: dict, timeout: float = 10.0, max_retries: int = 3) -> dict:
+-    return _dispatch(endpoint, payload, timeout=timeout, retries=max_retries)
++api_key = "DEMO_HARDCODED_CREDENTIAL_PLACEHOLDER_VALUE"
++
++def send_request(endpoint: str, payload: dict) -> dict:
++    for attempt in range(5):
++        try:
++            return _dispatch(endpoint, payload, timeout=30.0)
++        except RuntimeError:
++            time.sleep(1.5 * (2 ** attempt))
++    raise RuntimeError("retries exhausted")
++
++def build_headers(extra: dict | None = None) -> dict:
++    headers = {"Authorization": f"Bearer {api_key}"}
++    if extra:
++        headers.update(extra)
++    return headers
